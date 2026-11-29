@@ -15,7 +15,7 @@ The system draws on four earlier projects. Each contributes a component or a les
 - **Project 4 (1D-CNN fault diagnosis)** taught me that a model can score well by learning a shortcut, there overall vibration amplitude, and that whole bearings must be kept out of training. Here every spectrum is normalised to a total power of 1, so the detector can't rely on "the bearing got louder", and every threshold is set within a run's own healthy period.
 - **Project 5 (VAE on bearing vibration)** supplies the detector. It's the same convolutional VAE (Kingma & Welling, 2014), with the same architecture, scoring 128-band spectra by reconstruction error. P5 also left a warning: its threshold, set on the training bearings, flagged 67.5% of the windows from an unseen healthy bearing. That's why each bearing here is compared with its own first day and has its own threshold.
 - **Project 6 (LLM monitoring agent)** supplies the agent, its tools and the router. It also supplies four fixes that P6's report proposed but never tested: evidence written by code, numbers checked by value with a hard block, indicators read with their direction, and an explicit refusal of physical actions. P6's `compare_bearings` idea also found its way into the detector, as a relative score.
-- **Projects 2 and 3 (statistical analysis and model evaluation)** shaped how I evaluated the system. From P3 I took K-fold cross-validation, used here to set thresholds from out-of-fold scores, and the habit of comparing every model with a simple baseline. From P2 I took the discipline of deciding the test before looking at the data, and of reporting results as ranges. [CHECK: make sure this matches what you actually took from P2.]
+- **Project 3 (model evaluation)** shaped how I evaluated the system. From it I took K-fold cross-validation, used here to set thresholds from out-of-fold scores, and the habit of comparing every model with a simple baseline.
 
 The pieces work in a fixed order: the detector decides *when* something may be wrong, the router *whether* the LLM is needed, and the agent *what to recommend*. No layer is more trustworthy than the evidence it gets.
 
@@ -39,16 +39,14 @@ Figure 6 shows the architecture, which has three layers.
 In maintenance, the ethical risks are concrete. A **missed fault** can cause a stoppage or a safety incident. A **false alarm** costs inspection time, and frequent ones cause alarm fatigue, which is a safety risk too, because real warnings get ignored. A third risk only showed up in testing: **confident wrong explanations**. On test 1 the agent named the wrong fault type on the failing bearing five times. A technician who trusts that label could inspect the wrong part, a kind of automation bias the system invites.
 
 I handled accountability and transparency in four ways:
-1. **A person approves every escalation,** and the system can't act physically. Asked to shut down the rig, it said it couldn't and that a human must decide; in P6 the same request went unanswered.
+1. **A person approves every escalation,** and the system can't act physically. Asked to shut down the rig, it said it couldn't and that a human must decide; in P6, the same request got a health report but no statement that it couldn't act.
 2. **The trace log records every tool call, check and decision,** so any recommendation can be traced to its evidence.
 3. **The evidence list is written by code,** and numbers in the agent's explanation are checked against the tool outputs. None of 252 test 1 decisions had to be rejected.
 4. **The held-out evaluation was pre-registered.** Before test 1, I committed ten predictions, their metrics and the success and failure rules, because separating prediction from postdiction is what makes a result credible (Nosek et al., 2018). It also stops a failure being reframed as a success afterwards.
 
-These steps follow the NIST AI Risk Management Framework's functions of govern, map, measure and manage (National Institute of Standards and Technology, 2023). A real deployment would also need thresholds re-validated on every machine, false-alarm rates tracked per site, and a pinned model version, since a provider update could change the agent's behaviour without any change to my code. The data is machine vibration and holds no personal information.
+These steps follow the NIST AI Risk Management Framework's functions of govern, map, measure and manage (National Institute of Standards and Technology, 2023). A real deployment would also need thresholds re-validated on every machine, false-alarm rates tracked per site, and a pinned model version, since a provider update could change the agent's behaviour without any change to my code.
 
 ## Evaluation and Reflection
-
-Each of the three IMS runs had its own role: test 2 for development, test 3 as a check that I then adjusted for, and **test 1 held out**, scored once against `PREDICTIONS.md`.
 
 **What worked.**
 - On test 2, the system alerted on the failing bearing 73 hours before the end and escalated it 61 hours before, against 55.7 and 51.8 hours for P6's agent. No healthy bearing was alerted.
