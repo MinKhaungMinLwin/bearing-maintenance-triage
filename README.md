@@ -84,12 +84,13 @@ data/ims/4th_test/txt/
 
 **API key.** Copy `.env.example` to `.env` and fill in `OPENAI_API_KEY` and `OPENAI_BASE_URL`. You only need these if you call the agent; see below.
 
-**Run the notebook top to bottom.** It's set up to reproduce the reported results without calling the LLM again:
+**Run the notebook top to bottom.** It's set up to reproduce the reported results:
 
 - The detector outputs, VAE weights and envelope features are cached in `data/derived/`, so nothing is retrained.
 - `RUN_AGENT1`, `RUN_AGENT2` and `RUN_OFFSCOPE` are all `False`, so sections 8, 9 and 12 load the saved decisions and traces from `results/` and `logs/`.
+- Only the short trial in section 7c still calls the API: four agent decisions on test 2. Nothing it prints feeds into any reported result.
 
-The notebook still reads `.env` when section 7b loads the agent, so a `.env` file has to exist. The key is only used if one of the run flags is set to `True`.
+The notebook reads `.env` when section 7b loads the agent, so `.env` must exist and hold a working key for section 7c to run.
 
 Setting `RUN_AGENT1 = True` would re-run the agent on test 1. Don't do that if you want to reproduce the reported result. That run was made once, as PREDICTIONS.md says it would be, and gpt-4o-mini at temperature 0 isn't perfectly repeatable.
 
