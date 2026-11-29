@@ -1,0 +1,55 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.38, pad=0.2, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="white", color="#333333", fontname="Helvetica", fontsize=10, margin="0.12,0.06"];
+  edge  [color="#333333", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+
+  data [label=<<b>IMS vibration snapshots</b><br/>4 bearings, 1 s at 20 kHz, ~every 10 min<br/>test 2 develop · test 3 adjust · <b>test 1 held out</b>>, fillcolor="#eeeeee"];
+
+  subgraph cluster_det {
+    label=<<b>Detection layer</b> (deterministic, no LLM)>; labeljust="l"; style="rounded"; color="#333333"; fontsize=10;
+    spec [label=<<b>Spectrum shape</b>  <font point-size="9">[P4 lesson]</font><br/>Welch PSD → 128 bands, 0–10 kHz<br/>total power = 1 (loudness removed)>];
+    vae  [label=<<b>VAE anomaly score</b>  <font point-size="9">[P5]</font><br/>trained on each run's first 24 h<br/>thresholds by 4-fold cross-fitting, q = 0.99  <font point-size="9">[P3]</font>>, fillcolor="#dddddd"];
+    views [label=<<b>Two views per bearing</b><br/>absolute: vs its own first day<br/>relative: vs median of the other three  <font point-size="9">[P6 idea]</font>>];
+    persist [label=<<b>Alarm states</b><br/>3 snapshots above threshold,<br/>state change held ~1 h (debounce)>];
+    spec -> vae -> views -> persist;
+  }
+
+  env [label=<<b>Envelope and indicator features</b>  <font point-size="9">[P6]</font><br/>RMS, kurtosis; envelope z at<br/>BPFO / BPFI / BSF vs baseline>];
+  router [label=<<b>Router v3</b>  <font point-size="9">[P6, revised]</font><br/>wake on alarm-state change;<br/>re-check every 6 h in alarm; periodic 12 h>, fillcolor="#dddddd"];
+  sleep [label="otherwise:\nno LLM call", style="rounded,dashed"];
+
+  subgraph cluster_agent {
+    label=<<b>TriageAgent</b>  <font point-size="9">[P6, with its four planned fixes]</font>  gpt-4o-mini, temperature 0, ≤ 8 steps>; labeljust="l"; style="rounded"; color="#333333"; fontsize=10;
+    llm [label=<<b>LLM reasoning loop</b><br/>reads detector views, compares bearings,<br/>checks fault-frequency evidence;<br/>recommends, never acts>, fillcolor="#dddddd"];
+    tools [label=<<b>Read-only tools</b><br/>get_detector · get_indicators<br/>compare_bearings · fault_frequency_evidence<br/>get_memory>];
+    submit [label=<<b>submit_decision</b><br/>status · suspected fault<br/>recommended action · confidence · rationale>];
+    guard [label=<<b>Code-side guardrails</b><br/>evidence list written by code<br/>numbers checked by value → retry → human review<br/>flagged bearing never back to normal<br/>step limit → escalate; invalid data → rule>, fillcolor="#eeeeee"];
+    llm -> tools [dir=both, label=" call / result"];
+    {rank=same; llm; tools}
+    llm -> submit -> guard;
+  }
+
+  mem [label=<<b>Memory</b><br/>past decisions per bearing,<br/>labelled agent / fallback / data rule>, shape=cylinder, style=filled, fillcolor="#eeeeee"];
+  rules [label=<<b>Rule baseline</b> (shadow)<br/>same status table as fixed rules;<br/>logged next to every decision>, style="rounded,dashed"];
+  out [label=<<b>Maintenance recommendation</b><br/>normal · watch · alert · escalate<br/>+ none / monitor / schedule / urgent inspection>];
+  human [label=<<b>Maintenance technician</b><br/>approves every escalation;<br/>all physical actions stay with people>, fillcolor="#dddddd"];
+  trace [label=<<b>Trace log</b> (JSONL)<br/>every tool call, check and decision>, shape=note, style=filled, fillcolor="#eeeeee"];
+  evalb [label=<<b>Offline evaluation</b>  <font point-size="9">[P2, P3]</font><br/>PREDICTIONS.md committed before test 1;<br/>episode scoring, seeds 0–2, verdict rules>, shape=note, style="filled,dashed", fillcolor="white"];
+
+  data -> spec;
+  data -> env;
+  persist -> router;
+  router -> sleep [label=" no change"];
+  router -> llm [label=" wake: bearing + reason"];
+  env -> tools [style=dashed, label=" features"];
+  views -> tools [style=dashed, label=" ratios, alarms"];
+  tools -> mem [label=" read"];
+  guard -> out [label=" accepted"];
+  guard -> rules [style=dotted, arrowhead=none];
+  out -> mem [label=" write", style=dashed];
+  out -> human;
+  out -> trace [style=dotted];
+  trace -> evalb [style=dotted];
+  {rank=same; router; sleep}
+  {rank=same; mem; rules}
+}
