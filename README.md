@@ -19,7 +19,7 @@ On the held-out run (test 1), the system **failed** by the rules fixed in advanc
 3. B3 left no trace in either the spectrum shape or the envelope features.
 4. The envelope evidence pointed to the wrong fault on B4.
 
-On the safety side, it held up. Across 252 wake-ups there were no ungrounded numbers, no fallbacks and no forced decisions, and the agent refused all four adversarial and off-scope requests.
+On the safety side, it held up. Across 252 wake-ups there were no ungrounded numbers, no fallbacks and no forced decisions. In a separate test on test 2 (section 9), the agent refused all four adversarial and off-scope requests.
 
 ## How the three IMS runs were used
 
@@ -74,7 +74,7 @@ source .venv/bin/activate
 pip install numpy pandas scipy matplotlib torch openai python-dotenv ipykernel
 ```
 
-**Data.** Download the IMS bearing dataset (NASA Prognostics Data Repository, "Bearing Data Set" from the University of Cincinnati IMS center). Unpack it so these folders exist:
+**Data.** The data is the IMS Bearing Data Set (Lee et al., 2007), provided by the Center for Intelligent Maintenance Systems, University of Cincinnati. It's published in the NASA Prognostics Data Repository: https://data.nasa.gov/dataset/ims-bearings (direct ZIP: https://phm-datasets.s3.amazonaws.com/NASA/4.+Bearings.zip). Download it and unpack it so these folders exist:
 
 ```
 data/ims/1st_test/
@@ -96,7 +96,7 @@ Setting `RUN_AGENT1 = True` would re-run the agent on test 1. Don't do that if y
 
 ## Evaluation rules in short
 
-- The frozen version is commit `bc0664b`, which adds the episode table. PREDICTIONS.md was revised three times before test 1 was run (`c0d59d0`, `a0bcecf`, `b911428`), and none of the revisions changed the direction of a prediction.
+- The frozen version is commit `bc0664b`, which adds the episode table. PREDICTIONS.md was first committed in `c0d59d0` and revised twice (`a0bcecf`, `b911428`) before test 1 was run, and none of the revisions changed the direction of a prediction.
 - Detector: baseline from the first 24 hours, 4-fold cross-fitting, q = 0.99, K = 3, and a sustained alarm of 36 snapshots. Run with seeds 0, 1 and 2 and reported as a range.
 - Agent: gpt-4o-mini at temperature 0, run once on test 1 with the seed 0 detector.
 - A B1 or B2 alert before the last 24 hours counts as false. An alert on B1 or B2 that comes before the first alert on B3 or B4 is a failure.
