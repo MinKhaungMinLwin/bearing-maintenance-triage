@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls data/ims/4th_test | head -3; ls data/ims/2nd_test | head -2; cat .env.example; grep -o '\"data/ims/[^\"]*\"' triage_system.ipynb | sort -u; grep -o 'RUN_[A-Z0-9]* = [A-Za-z]*' triage_system.ipynb | sort -u)",
+      "Read(//Users/mkml/Documents/work/Udacity/bearing-monitoring-agent/data/ims/4th_test/**)",
+      "Read(//Users/mkml/Documents/work/Udacity/bearing-monitoring-agent/data/ims/2nd_test/**)"
+    ]
+  }
+}
