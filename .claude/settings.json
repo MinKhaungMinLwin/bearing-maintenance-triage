@@ -5,7 +5,8 @@
       "Read(//Users/mkml/Documents/work/Udacity/bearing-monitoring-agent/data/ims/4th_test/**)",
       "Read(//Users/mkml/Documents/work/Udacity/bearing-monitoring-agent/data/ims/2nd_test/**)",
       "Bash(cd /Users/mkml/Documents/work/Udacity && find . -maxdepth 3 -iname \"*cover*letter*\" -not -path \"*/.venv/*\" 2>/dev/null; ls bearing-maintenance-triage)",
-      "Read(//Users/mkml/Documents/work/Udacity/**)"
+      "Read(//Users/mkml/Documents/work/Udacity/**)",
+      "WebSearch"
     ]
   }
 }
